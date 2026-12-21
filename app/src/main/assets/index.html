@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#17091c"><title>Dora Clicker</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 35%,#54205b,#190c20 65%,#0c0711);color:#fff;font-family:system-ui,-apple-system,sans-serif;min-height:100vh}
+.app{max-width:520px;margin:auto;padding:12px 12px 24px}.top{display:flex;align-items:center;justify-content:space-between;gap:8px}.logo{font-weight:1000;font-size:clamp(22px,7vw,36px);font-style:italic;color:#ff55d3;text-shadow:2px 3px #6d1d70;line-height:.95}.score{background:#1a0c22;border:3px solid #b52d9c;border-radius:28px;padding:8px 16px;text-align:center;min-width:130px;box-shadow:0 4px 15px #0008}.score strong{font-size:27px;display:block}.score small{color:#f18bea;font-weight:800}.tiny{border:2px solid #a62b91;border-radius:14px;background:#24102b;color:#fff;padding:9px;font-size:12px;font-weight:800}
+.hero{position:relative;margin:12px auto 8px;height:min(62vh,540px);min-height:340px;border-radius:24px;overflow:hidden;border:2px solid #a52b94;box-shadow:0 0 25px #df36c966;background:#220d29}.hero img{width:100%;height:100%;object-fit:cover;object-position:center 40%;display:block}.click{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:68%;padding:15px 8px;border:3px solid #ff8be9;border-radius:40px;background:linear-gradient(#ff48c9,#d90094);color:white;font-size:clamp(22px,6vw,32px);font-weight:1000;text-shadow:2px 3px #5a124e;box-shadow:0 6px 0 #720b62,0 0 22px #ff2cce;touch-action:manipulation}.click:active,.buy:active{transform:translateY(3px)}.float{position:absolute;color:#ff5bdf;font-weight:1000;font-size:28px;text-shadow:2px 3px #23051e;pointer-events:none;animation:up .7s ease-out forwards}@keyframes up{to{transform:translateY(-75px);opacity:0}}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.card{background:#1d0c25;border:2px solid #a82c95;border-radius:16px;padding:10px;text-align:center;box-shadow:0 4px 0 #4a1245}.card h3{font-size:14px;margin:0 0 5px;color:#ffd5fa}.card p{font-size:13px;margin:5px 0;color:#ff7bdf}.buy{width:100%;border:0;border-radius:22px;padding:9px;background:linear-gradient(#ff52d2,#c90091);color:white;font-weight:900;font-size:15px}.buy:disabled{opacity:.4}.stats{display:flex;justify-content:space-around;margin:12px 0;color:#e7b6e8;font-size:12px}.toast{text-align:center;min-height:22px;color:#ff9ce9;font-weight:700}.reset{display:block;margin:18px auto 0;background:none;border:1px solid #6d3b6b;color:#cda5ce;border-radius:12px;padding:8px 14px}
+</style></head><body><main class="app">
+<header class="top"><div class="logo">DORA<br>CLICKER</div><div class="score"><strong id="coins">0</strong><small>монет · +<span id="power">1</span> за клик</small></div><button class="tiny" id="ach">🏆<br>Цели</button></header>
+<section class="hero" id="hero"><img src="dora.png" alt="Dora Clicker"><button class="click" id="click">👆 КЛИК!</button></section>
+<div class="stats"><span>⚡ Авто: <b id="auto">0</b>/сек</span><span>🖱️ Всего кликов: <b id="total">0</b></span></div>
+<div class="toast" id="toast">Нажимай на Дору и копи монеты 💗</div>
+<section class="grid">
+<div class="card"><h3>🖱️ Сила клика</h3><p>+1 за клик</p><p>Цена: <b id="c1">50</b> 🪙</p><button class="buy" data-up="click">Купить</button></div>
+<div class="card"><h3>🤖 Авто-заработок</h3><p>+1 монета/сек</p><p>Цена: <b id="c2">150</b> 🪙</p><button class="buy" data-up="auto">Купить</button></div>
+<div class="card"><h3>💖 Мега-клик</h3><p>+10 за клик</p><p>Цена: <b id="c3">700</b> 🪙</p><button class="buy" data-up="mega">Купить</button></div>
+<div class="card"><h3>✨ Фан-клуб</h3><p>+5 монет/сек</p><p>Цена: <b id="c4">1200</b> 🪙</p><button class="buy" data-up="club">Купить</button></div>
+</section><button class="reset" id="reset">Сбросить прогресс</button>
+</main><script>
+const defaults={coins:0,power:1,auto:0,total:0,clickLevel:0,autoLevel:0,megaLevel:0,clubLevel:0};
+let s={...defaults,...JSON.parse(localStorage.getItem('doraSave')||'{}')};
+const costs=()=>[Math.floor(50*Math.pow(1.65,s.clickLevel)),Math.floor(150*Math.pow(1.75,s.autoLevel)),Math.floor(700*Math.pow(2,s.megaLevel)),Math.floor(1200*Math.pow(1.9,s.clubLevel))];
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem('doraSave',JSON.stringify(s))}
+function render(){ $('coins').textContent=Math.floor(s.coins).toLocaleString('ru-RU');$('power').textContent=s.power;$('auto').textContent=s.auto;$('total').textContent=s.total;let c=costs();['c1','c2','c3','c4'].forEach((id,i)=>$(id).textContent=c[i].toLocaleString('ru-RU'));document.querySelectorAll('[data-up]').forEach((b,i)=>b.disabled=s.coins<c[i]);save()}
+function pop(e){let el=document.createElement('span');el.className='float';el.textContent='+'+s.power;let r=$('hero').getBoundingClientRect();el.style.left=((e.clientX||r.left+r.width/2)-r.left)+'px';el.style.top=((e.clientY||r.top+r.height/2)-r.top)+'px';$('hero').append(el);setTimeout(()=>el.remove(),750)}
+$('click').addEventListener('click',e=>{s.coins+=s.power;s.total++;pop(e);render()});
+document.querySelectorAll('[data-up]').forEach((b,i)=>b.addEventListener('click',()=>{let c=costs();if(s.coins<c[i])return;s.coins-=c[i];if(i===0){s.clickLevel++;s.power++}if(i===1){s.autoLevel++;s.auto++}if(i===2){s.megaLevel++;s.power+=10}if(i===3){s.clubLevel++;s.auto+=5}$('toast').textContent='Улучшение куплено! 💗';render()}));
+setInterval(()=>{if(s.auto){s.coins+=s.auto;render()}},1000);
+$('ach').onclick=()=>alert('🏆 Твои цели\\n\\n⭐ Первые 100 монет: '+(s.coins>=100?'выполнено':'не выполнено')+'\\n💗 100 кликов: '+(s.total>=100?'выполнено':'не выполнено')+'\\n🤖 Авто-заработок: '+(s.auto>0?'выполнено':'не выполнено'));
+$('reset').onclick=()=>{if(confirm('Сбросить весь прогресс?')){s={...defaults};render();$('toast').textContent='Начинаем заново!'}};render();
+</script></body></html>
